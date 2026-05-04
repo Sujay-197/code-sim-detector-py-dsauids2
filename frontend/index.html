@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Compare Python code snippets across multiple dimensions using advanced static analysis.">
+    <title>Code Similarity Detector</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="glass-panel">
+            <h1>Code Similarity Detector</h1>
+            <p>Analyze Python snippets across 5 dimensions using advanced algorithms and AST parsing.</p>
+        </header>
+
+        <main>
+            <div id="error-toast" class="toast hidden glass-panel error-glass">
+                <span class="toast-icon">⚠️</span>
+                <span id="error-message" class="toast-message">An error occurred.</span>
+                <button class="toast-close" onclick="hideError()" aria-label="Close Error">×</button>
+            </div>
+
+            <div class="input-section">
+                <div class="editor-pane glass-panel">
+                    <div class="editor-header">
+                        <div class="mac-dots"><span></span><span></span><span></span></div>
+                        <span class="file-name">snippet1.py</span>
+                    </div>
+                    <textarea id="code1" spellcheck="false"
+                        placeholder="def add(a, b):&#10;    return a + b"></textarea>
+                </div>
+
+                <div class="editor-pane glass-panel">
+                    <div class="editor-header">
+                        <div class="mac-dots"><span></span><span></span><span></span></div>
+                        <span class="file-name">snippet2.py</span>
+                    </div>
+                    <textarea id="code2" spellcheck="false"
+                        placeholder="def sum_nums(x, y):&#10;    return x + y"></textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="compare-btn" class="btn-primary" onclick="compareCode()">
+                    <span class="btn-text">Compare Snippets</span>
+                    <div class="spinner hidden" id="loading-spinner"></div>
+                </button>
+            </div>
+
+            <div id="results-panel" class="results-panel glass-panel hidden">
+                <h2>Analysis Results</h2>
+
+                <div class="results-layout">
+                    <div class="scores-grid">
+                        <div class="score-item">
+                            <div class="score-header">
+                                <span class="score-label">Execution Output</span>
+                                <div class="score-value" id="val-output">0% Match</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-accent1" id="bar-output"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-header">
+                                <span class="score-label">AST Structure</span>
+                                <div class="score-value" id="val-ast">0% Match</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-accent2" id="bar-ast"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-header">
+                                <span class="score-label">N-Gram Trie</span>
+                                <div class="score-value" id="val-ngram">0% Match</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-accent3" id="bar-ngram"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-header">
+                                <span class="score-label">Token LCS</span>
+                                <div class="score-value" id="val-lcs">0% Match</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-accent4" id="bar-lcs"></div>
+                            </div>
+                        </div>
+
+                        <div class="score-item">
+                            <div class="score-header">
+                                <span class="score-label">Rolling Hash (Rabin-Karp)</span>
+                                <div class="score-value" id="val-rolling_hash">0% Match</div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill fill-accent5" id="bar-rolling_hash"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="final-score-section">
+                        <div class="final-score-label">FINAL SCORE</div>
+                        <div class="final-score-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#4F46E5" />
+                                        <stop offset="100%" stop-color="#EC4899" />
+                                    </linearGradient>
+                                </defs>
+                                <path class="circle-bg" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" id="final-circle" stroke-dasharray="0, 100" d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <text x="18" y="19" class="percentage" id="val-final">0%</text>
+                                <text x="18" y="24" class="percentage-label">SIMILARITY</text>
+                            </svg>
+                        </div>
+                        <div id="grade-badge" class="grade-badge hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p class="footer-team">Made by Team 1</p>
+            <p class="footer-course">22AIE112 Data Structures and Algorithms &nbsp;|&nbsp; 22AIE115 User Interface
+                Design</p>
+            <div class="footer-members">
+                <span>Sujay S (CB.SC.U4AIE25158)</span>
+                <span>Sai Mukesh S (CB.SC.U4AIE25151)</span>
+                <span>Rithaaesh H (CB.SC.U4AIE25145)</span>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+weights:
+  output: 0.60
+  ast: 0.15
+  ngram: 0.05
+  lcs: 0.15
+  rolling_hash: 0.05
+
+sandbox:
+  timeout: 2.0
