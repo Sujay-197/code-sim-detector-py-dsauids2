@@ -54,7 +54,7 @@ The final similarity score is graded based on the following scale:
 **Made by Team 1**
 - **Sujay S** (CB.SC.U4AIE25158)
 - **Sai Mukesh S** (CB.SC.U4AIE25151)
-- **Rithaaesh H** (CB.SC.U4AIE25145)
+- **Rithaaesh H** (CB.SC.U4AIE25144)
 
 **Course**:
 - 22AIE112 Data Structures and Algorithms 1
